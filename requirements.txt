@@ -1,0 +1,18 @@
+langchain
+langchain-google-genai
+langchain-anthropic
+chromadb
+python-dotenv
+tiktoken
+
+# LlamaIndex packages
+llama-index
+llama-index-embeddings-huggingface
+
+# for loading PDF/TXT/MD documents
+unstructured
+pdfplumber
+
+# optional (recommended to avoid OS-level unstructured issues)
+pillow
+numpy

@@ -1,0 +1,2385 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "justEV API",
+        "description": "API documentation for justEV backend.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://192.168.1.6:8000",
+            "description": "Primary server"
+        }
+    ],
+    "paths": {
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Login",
+                "description": "Authenticate user and return Sanctum token.",
+                "operationId": "535ffeda4b78916efd658b2844ea897a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "username",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "super-admin@gmail.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "12345678"
+                                    },
+                                    "key": {
+                                        "type": "string",
+                                        "example": "super-admin",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful login",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "message",
+                                        "token"
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Login success"
+                                        },
+                                        "token": {
+                                            "type": "string",
+                                            "example": "1|qwertyuiopasdfghjklzxcvbnm123456"
+                                        },
+                                        "ws_type": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "user": {
+                                            "type": "object"
+                                        },
+                                        "permissions": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    }
+                }
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Logout",
+                "description": "Revokes the current (or all) tokens for the authenticated user.",
+                "operationId": "46f8a14c8083abb69eed72768aa08629",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "all": {
+                                        "description": "If true, revoke all tokens",
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Logged out"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/permissions": {
+            "get": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Current user permissions",
+                "description": "Returns permission list for the authenticated user.",
+                "operationId": "3852210393e6a75bfd6d036462a62b6d",
+                "responses": {
+                    "200": {
+                        "description": "Permissions returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Send reset password email",
+                "operationId": "67e6e7d4278da8bc18213cadbf870df1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Email sent"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }
+            }
+        },
+        "/api/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Reset password with token",
+                "operationId": "a109440f8a1c3383f2a56601bec4369a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "token",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "minLength": 8
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password reset"
+                    },
+                    "400": {
+                        "description": "Invalid token or data"
+                    }
+                }
+            }
+        },
+        "/api/auth/forgot-password2": {
+            "post": {
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Reset password with OTP",
+                "description": "Reset user password using verified OTP flow.",
+                "operationId": "6c168e2e671d3b99553859e7a78e8d97",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "type",
+                                    "value",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "example": "email"
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "minLength": 8,
+                                        "example": "newpassword123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password updated"
+                    }
+                }
+            }
+        },
+        "/api/inventory/brand": {
+            "get": {
+                "tags": [
+                    "inventory-brand"
+                ],
+                "summary": "List brands",
+                "operationId": "e759f5d42eff74d52c2d464752e28f90",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "description": "Comma separated relations",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Filter by name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "abrv",
+                        "in": "query",
+                        "description": "Filter by abbreviation",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Brands fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "inventory-brand"
+                ],
+                "summary": "Create brand",
+                "operationId": "95033ff27e0354dae7aaabccf471dfab",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Tesla"
+                                    },
+                                    "abrv": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "TSL",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Electric vehicle manufacturer",
+                                        "nullable": true
+                                    },
+                                    "image": {
+                                        "description": "Base64 encoded image or image URL",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "categories": {
+                                        "description": "Array of category IDs",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Brand created"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/brand/{brand}": {
+            "get": {
+                "tags": [
+                    "inventory-brand"
+                ],
+                "summary": "Brand detail",
+                "operationId": "a0abc388dd1c94e700c8d62f9f8fa94f",
+                "parameters": [
+                    {
+                        "name": "brand",
+                        "in": "path",
+                        "description": "Brand UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Brand fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "inventory-brand"
+                ],
+                "summary": "Update brand",
+                "operationId": "a5c3f6447a312a36dd9bb82a3361ba04",
+                "parameters": [
+                    {
+                        "name": "brand",
+                        "in": "path",
+                        "description": "Brand UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Tesla"
+                                    },
+                                    "abrv": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "TSL",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Electric vehicle manufacturer",
+                                        "nullable": true
+                                    },
+                                    "image": {
+                                        "description": "Base64 encoded image or image URL",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "categories": {
+                                        "description": "Array of category IDs",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Brand updated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "inventory-brand"
+                ],
+                "summary": "Delete brand",
+                "operationId": "cdc07fd018d6ec3f01e30a76872c5a58",
+                "parameters": [
+                    {
+                        "name": "brand",
+                        "in": "path",
+                        "description": "Brand UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Brand deleted"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/category": {
+            "get": {
+                "tags": [
+                    "inventory-category"
+                ],
+                "summary": "List categories",
+                "operationId": "e5c349f2517ca081db54735167a7dc8d",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "description": "Comma separated relations",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "only_parent",
+                        "in": "query",
+                        "description": "Filter only parent categories",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "order_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Categories fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "inventory-category"
+                ],
+                "summary": "Create category",
+                "description": "Create a new category or sub-categories for an existing parent category",
+                "operationId": "2dc2dfbbcd6c0480701bb5387aaf88d9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "description": "Category name (required if not creating sub-categories)",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Electronics"
+                                    },
+                                    "icon": {
+                                        "type": "string",
+                                        "example": "icon-electronics",
+                                        "nullable": true
+                                    },
+                                    "abrv": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "ELEC",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Electronic products category",
+                                        "nullable": true
+                                    },
+                                    "parent_id": {
+                                        "description": "Parent category ID",
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "sub_category": {
+                                        "description": "Array of sub-category names (required if parent_id is provided)",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "example": "Mobile Phones"
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Category created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Create success"
+                                        },
+                                        "category": {
+                                            "description": "Created category resource",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/category/bulk": {
+            "post": {
+                "tags": [
+                    "inventory-category"
+                ],
+                "summary": "Bulk create categories",
+                "description": "Create multiple categories in a single request",
+                "operationId": "b739c1ffad900fde5c3213f8cdbef137",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "categories"
+                                ],
+                                "properties": {
+                                    "categories": {
+                                        "description": "Array of category objects",
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string",
+                                                    "maxLength": 255,
+                                                    "example": "Electronics"
+                                                },
+                                                "icon": {
+                                                    "type": "string",
+                                                    "example": "icon-electronics",
+                                                    "nullable": true
+                                                },
+                                                "abrv": {
+                                                    "type": "string",
+                                                    "maxLength": 255,
+                                                    "example": "ELEC",
+                                                    "nullable": true
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "example": "Electronic products category",
+                                                    "nullable": true
+                                                },
+                                                "parent_id": {
+                                                    "description": "Parent category ID",
+                                                    "type": "integer",
+                                                    "example": 1,
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "minItems": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Categories created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Create success"
+                                        },
+                                        "categories": {
+                                            "description": "Collection of created categories",
+                                            "type": "object"
+                                        },
+                                        "count": {
+                                            "description": "Number of categories created",
+                                            "type": "integer",
+                                            "example": 2
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/category/{category}": {
+            "get": {
+                "tags": [
+                    "inventory-category"
+                ],
+                "summary": "Category detail",
+                "operationId": "d28987a15cc0eecc93120238cab7ab71",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "path",
+                        "description": "Category UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category fetched successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Fetch success"
+                                        },
+                                        "category": {
+                                            "description": "Category resource with parent and sub-categories",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Category not found"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "inventory-category"
+                ],
+                "summary": "Update category",
+                "operationId": "6bef122b6ae3a413d4295712f529c4b1",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "path",
+                        "description": "Category UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Electronics",
+                                        "nullable": true
+                                    },
+                                    "icon": {
+                                        "type": "string",
+                                        "example": "icon-electronics",
+                                        "nullable": true
+                                    },
+                                    "abrv": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "ELEC",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Electronic products category",
+                                        "nullable": true
+                                    },
+                                    "parent_id": {
+                                        "description": "Parent category ID",
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Category updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Update success"
+                                        },
+                                        "category": {
+                                            "description": "Updated category resource",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "inventory-category"
+                ],
+                "summary": "Delete category",
+                "operationId": "e6b3e43cb779ffa93b312186709219e1",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "path",
+                        "description": "Category UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Category deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete success"
+                                        },
+                                        "category": {
+                                            "description": "Deleted category resource",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Category not found"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/unit": {
+            "get": {
+                "tags": [
+                    "inventory-unit"
+                ],
+                "summary": "List units",
+                "operationId": "34b19c288a2fe257424236e06bc167fc",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "description": "Comma separated relations",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Filter by name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "abrv",
+                        "in": "query",
+                        "description": "Filter by abbreviation",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Filter by type",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Units fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "inventory-unit"
+                ],
+                "summary": "Create unit",
+                "operationId": "b3e7aa585d5940b164689cccd855ebb7",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Kilogram"
+                                    },
+                                    "abrv": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "kg",
+                                        "nullable": true
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "example": "weight",
+                                        "nullable": true
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "example": "1",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Unit of weight measurement",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "enum": [
+                                            0,
+                                            1
+                                        ],
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Unit created"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/unit/{unit}": {
+            "get": {
+                "tags": [
+                    "inventory-unit"
+                ],
+                "summary": "Unit detail",
+                "operationId": "20b79291fd92f17594aa52b85b1d60cf",
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "description": "Unit UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Unit fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "inventory-unit"
+                ],
+                "summary": "Update unit",
+                "operationId": "8edfa84cd11b31e45f009523288ce848",
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "description": "Unit UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Kilogram"
+                                    },
+                                    "abrv": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "kg",
+                                        "nullable": true
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "example": "weight",
+                                        "nullable": true
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "example": "1",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Unit of weight measurement",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "enum": [
+                                            0,
+                                            1
+                                        ],
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Unit updated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "inventory-unit"
+                ],
+                "summary": "Delete unit",
+                "operationId": "bde28447f78ce2148832449b2924c5d7",
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "description": "Unit UUID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Unit deleted"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/service/logs": {
+            "get": {
+                "tags": [
+                    "service"
+                ],
+                "summary": "Workspace logs",
+                "description": "Paginated list of workspace logs.",
+                "operationId": "d9d66c5302cd93e5552863da12356efe",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "description": "Comma separated relations",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Logs fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/service/upload-chunk": {
+            "post": {
+                "tags": [
+                    "service"
+                ],
+                "summary": "Upload file chunk",
+                "description": "Upload chunked file and assemble when all chunks received.",
+                "operationId": "448ec4a06afc2144580ae3d3f2a7a40d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "file_id",
+                                    "index",
+                                    "file_name",
+                                    "total_chunks",
+                                    "chunk"
+                                ],
+                                "properties": {
+                                    "file_id": {
+                                        "type": "string"
+                                    },
+                                    "index": {
+                                        "type": "integer"
+                                    },
+                                    "file_name": {
+                                        "type": "string"
+                                    },
+                                    "total_chunks": {
+                                        "type": "integer"
+                                    },
+                                    "chunk": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "folder_id": {
+                                        "description": "For gallery direct S3 upload",
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Chunk uploaded or file assembled"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/dashboard": {
+            "get": {
+                "tags": [
+                    "service"
+                ],
+                "summary": "Dashboard initial detail",
+                "description": "Returns dashboard data depending on user role.",
+                "operationId": "c1eaf63a4df7c31157e1cad059bfd474",
+                "responses": {
+                    "200": {
+                        "description": "Dashboard data returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/inventory/initial-detail": {
+            "get": {
+                "tags": [
+                    "inventory"
+                ],
+                "summary": "Inventory initial detail",
+                "description": "Returns inventory summary counts.",
+                "operationId": "1ff5d1f7eb6b3d899f80df153734b881",
+                "responses": {
+                    "200": {
+                        "description": "Inventory data returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user": {
+            "get": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "List users",
+                "description": "Paginated list of users with optional includes and filters.",
+                "operationId": "f0d388efe05d7f343b4a945c8cdcb612",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "description": "Comma separated relations",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Users fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Create user",
+                "description": "Creates a user (and workspace when admin).",
+                "operationId": "08fba882ad02248245184aadd082a30d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User created"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/profile/{user}": {
+            "get": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "User profile by id",
+                "description": "Get a specific user's profile.",
+                "operationId": "52247ddae89a5060d343acc332e9d327",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Update user",
+                "description": "Updates authenticated or specified user profile/password.",
+                "operationId": "e7cd1c3a4ee8f59eef1df9ac22ca0e35",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User updated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/profile": {
+            "get": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "My profile",
+                "description": "Get the authenticated user's profile.",
+                "operationId": "8cede1f31e104ee62642a5b51f976f98",
+                "responses": {
+                    "200": {
+                        "description": "User fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/{user}": {
+            "delete": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Delete user",
+                "operationId": "3934a3ac6dfa84c689da2de2ab61640c",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User deleted"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/sample": {
+            "get": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Sample import file url",
+                "operationId": "62fe5f3c2bfb86fe28dc5310ff5d8c8b",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "URL returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/export": {
+            "get": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Export users",
+                "operationId": "cea643ac4f6fad353919d2541e58cc75",
+                "responses": {
+                    "200": {
+                        "description": "Export URL returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/import-validate": {
+            "get": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get import validation fields",
+                "operationId": "f3e105605c4e848a3e788e6139dd9e68",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Validation fields returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/user/import": {
+            "post": {
+                "tags": [
+                    "user"
+                ],
+                "summary": "Import users",
+                "operationId": "2db57f778659213c121e89082648cb08",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Import started/success"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/workspace/client": {
+            "get": {
+                "tags": [
+                    "workspace-client"
+                ],
+                "summary": "List clients",
+                "operationId": "2f50357bfdf4e88a6c2773de981827dc",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Clients fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "workspace-client"
+                ],
+                "summary": "Create client",
+                "operationId": "db314a1ebc294d29ae6e94d561dc894a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "first_name",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "enum": [
+                                            "male",
+                                            "female",
+                                            "other"
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "dob": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "nullable": true
+                                    },
+                                    "country_code": {
+                                        "type": "string",
+                                        "pattern": "^\\\\+\\\\d{1,4}$",
+                                        "nullable": true
+                                    },
+                                    "phone": {
+                                        "description": "10-15 digits",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "pincode": {
+                                        "type": "string",
+                                        "maxLength": 20,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Client created"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/workspace/client/{client}": {
+            "get": {
+                "tags": [
+                    "workspace-client"
+                ],
+                "summary": "Client detail",
+                "operationId": "e7f33edea3b4553bf595ce320ecbec39",
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "workspace-client"
+                ],
+                "summary": "Update client",
+                "operationId": "c681677003d2fdac6e2ed4562bc701a9",
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "enum": [
+                                            "male",
+                                            "female",
+                                            "other"
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "dob": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "nullable": true
+                                    },
+                                    "country_code": {
+                                        "type": "string",
+                                        "pattern": "^\\\\+\\\\d{1,4}$",
+                                        "nullable": true
+                                    },
+                                    "phone": {
+                                        "description": "10-15 digits",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "nullable": true
+                                    },
+                                    "pincode": {
+                                        "type": "string",
+                                        "maxLength": 20,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Client updated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "workspace-client"
+                ],
+                "summary": "Delete client",
+                "operationId": "2e1b2bbc4fa4aaab7be54881e163adcb",
+                "parameters": [
+                    {
+                        "name": "client",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Client deleted"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/workspace/{type}": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "List workspaces",
+                "description": "Paginated list of workspaces with optional includes and filters. Type parameter filters by workspace type.",
+                "operationId": "56ddabb2d37482703f4c82151316a9ad",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "description": "Workspace type: 'agency' for agency workspaces (ws_type=1), 'service-center' for service center workspaces (ws_type=2)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "agency",
+                                "service-center"
+                            ],
+                            "example": "agency"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "with",
+                        "in": "query",
+                        "description": "Comma separated relations",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Workspaces fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Create workspace",
+                "description": "Create a new workspace. The type parameter determines the workspace type: 'agency' sets ws_type=1, 'service-center' sets ws_type=2.",
+                "operationId": "4735c9ad049b18bb00960c789c19be17",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "description": "Workspace type: 'agency' for agency workspaces (ws_type=1), 'service-center' for service center workspaces (ws_type=2)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "agency",
+                                "service-center"
+                            ],
+                            "example": "agency"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "client_id",
+                                    "package_id",
+                                    "coupon_id",
+                                    "name",
+                                    "email",
+                                    "ws_type",
+                                    "country_code",
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "client_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "package_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "coupon_id": {
+                                        "type": "integer",
+                                        "example": null,
+                                        "nullable": true
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Acme Corp"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "info@acme.test"
+                                    },
+                                    "ws_type": {
+                                        "description": "Workspace type. Should match URL type parameter: 1 for agency, 2 for service-center",
+                                        "type": "integer",
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4
+                                        ],
+                                        "example": 1
+                                    },
+                                    "country_code": {
+                                        "type": "string",
+                                        "pattern": "^\\\\+\\\\d{1,4}$",
+                                        "example": "+91"
+                                    },
+                                    "phone": {
+                                        "description": "10-15 digits",
+                                        "type": "string",
+                                        "example": "9876543210"
+                                    },
+                                    "country_code2": {
+                                        "type": "string",
+                                        "pattern": "^\\\\+\\\\d{1,4}$",
+                                        "example": "+91",
+                                        "nullable": true
+                                    },
+                                    "phone2": {
+                                        "type": "string",
+                                        "example": "9123456789",
+                                        "nullable": true
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "latitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 23.0225,
+                                        "nullable": true
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 72.5714,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Workspace created"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/workspace/initial-data": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Workspace initial data",
+                "description": "Returns initial modules/submodules configuration.",
+                "operationId": "ee3b9bba5462216135163f08ee67dc7b",
+                "responses": {
+                    "200": {
+                        "description": "Initial data returned"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/workspace/detail/{workspace}": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Workspace detail",
+                "description": "Returns the authenticated user's workspace when id not provided.",
+                "operationId": "606b13e4f2f5a2bdf9107650ea02f624",
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Workspace fetched"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Update workspace",
+                "description": "Updates the authenticated user's workspace when id not provided.",
+                "operationId": "a4f0ac80c80e2a97154ccadeddfb55cd",
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Workspace updated"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/workspace/{workspace}": {
+            "delete": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Delete workspace",
+                "operationId": "5a3e36d5d673cc7444ff16f99ae3e33d",
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Workspace deleted"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "apiKey",
+                "description": "Enter token as: Bearer {token}",
+                "name": "Authorization",
+                "in": "header"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "auth",
+            "description": "auth"
+        },
+        {
+            "name": "inventory-brand",
+            "description": "inventory-brand"
+        },
+        {
+            "name": "inventory-category",
+            "description": "inventory-category"
+        },
+        {
+            "name": "inventory-unit",
+            "description": "inventory-unit"
+        },
+        {
+            "name": "service",
+            "description": "service"
+        },
+        {
+            "name": "inventory",
+            "description": "inventory"
+        },
+        {
+            "name": "user",
+            "description": "user"
+        },
+        {
+            "name": "workspace-client",
+            "description": "workspace-client"
+        },
+        {
+            "name": "workspace",
+            "description": "workspace"
+        }
+    ],
+    "security": [
+        {
+            "sanctum": []
+        }
+    ]
+}
