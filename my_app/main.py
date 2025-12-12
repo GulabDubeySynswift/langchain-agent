@@ -10,30 +10,48 @@ if str(project_root) not in sys.path:
 from my_app.agents.main_agent import AgentExecutor
 from langchain_core.messages import HumanMessage
 
-def run_agent(question: str):
+import time
+from fastapi import FastAPI, HTTPException
+from my_app.schemas import AgentRequest, AgentResponse
+
+app = FastAPI(
+    title="LangChain Agent API",
+    description="An API service powered by a LangGraph agent.",
+    version="1.0.0"
+)
+
+@app.post("/agent/invoke", response_model=AgentResponse)
+async def invoke_agent(request_body: AgentRequest):
     """
-    Runs the agent with an initial human message.
+    Handles an incoming request, runs the LangGraph agent, and returns the result.
     """
-    print(f"--- Human Question: {question} ---")
+    start_time = time.time()
     
-    # The input for the graph is the initial state
-    initial_state = {"messages": [HumanMessage(content=question)]}
-    
-    # Invoke the compiled graph
-    final_state = AgentExecutor.invoke(initial_state)
-
-    # Print the final AI response
-    final_message = final_state["messages"][-1]
-    print("\n--- Final AI Response ---")
-    print(final_message.content)
-    print("-------------------------")
-
-
-if __name__ == "__main__":
-    # Example usage: Pass a question that requires tool use
-    if len(sys.argv) > 1:
-        user_question = " ".join(sys.argv[1:])
-    else:
-        user_question = "What is the weather in Tokyo right now? Then, summarize the answer."
+    try:
+        question = request_body.input
+        print(f"--- Human Question: {question} ---")
         
-    run_agent(user_question)
+        # The input for the graph is the initial state
+        initial_state = {"messages": [HumanMessage(content=question)]}
+        
+        # Invoke the compiled graph
+        final_state = AgentExecutor.invoke(initial_state)
+
+        # Print the final AI response
+        final_message = final_state["messages"][-1]
+        print("\n--- Final AI Response ---")
+        print(final_message.content)
+        print("-------------------------")
+
+        end_time = time.time()
+
+        return AgentResponse(
+            output = final_message.content,
+            took_seconds=round(end_time - start_time, 2)
+        )
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal Server Error: {str(e)}"
+        )

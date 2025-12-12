@@ -22,3 +22,7 @@ pdfplumber
 # optional (recommended to avoid OS-level unstructured issues)
 pillow
 numpy
+
+# FastAPI and server
+fastapi
+uvicorn[standard]
