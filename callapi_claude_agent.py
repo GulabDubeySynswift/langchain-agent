@@ -18,7 +18,7 @@ from langgraph.prebuilt import create_react_agent
 
 # --- Configuration ---
 SWAGGER_FILE_PATH = "swagger.json"
-BASE_URL = "http://192.168.1.6:8000"
+BASE_URL = "http://192.168.1.14:8000"
 
 # Get API keys from Environment Variables
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
